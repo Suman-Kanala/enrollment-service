@@ -28,4 +28,12 @@ export class EnrollmentsController {
     if (!userId) throw new BadRequestException('Not authenticated');
     return this.enrollmentsService.updateProgress(userId, dto);
   }
+
+  // Internal endpoint called by admin-service for direct enrollment (no auth guard — internal network only)
+  @Post('direct')
+  async directEnroll(@Body('userId') userId: string, @Body('courseId') courseId: string) {
+    if (!userId || !courseId) throw new BadRequestException('userId and courseId are required');
+    const enrollment = await this.enrollmentsService.createEnrollment(userId, courseId);
+    return enrollment.toObject();
+  }
 }
